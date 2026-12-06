@@ -129,7 +129,6 @@ def predict(
     application: LoanApplication,
     db: Session = Depends(get_db)
 ):
-    # Convert API input into dictionary
     applicant_data = application.model_dump()
 
     # Run trained ML model
@@ -186,7 +185,6 @@ def predict(
             detail="Failed to save loan application"
         )
 
-    # Return prediction result
     return {
         "prediction": int(prediction),
         "decision": decision,
@@ -224,24 +222,60 @@ def loan_status(
     }
 
 
-# Retrieve all loan applications
+# Retrieve loan applications with pagination
 @app.get("/loan-applications")
 def get_all_applications(
+    page: int = 1,
+    limit: int = 10,
     db: Session = Depends(get_db)
 ):
-    applications = db.query(LoanApplicationDB).all()
+    # Validate pagination parameters
+    if page < 1:
+        raise HTTPException(
+            status_code=400,
+            detail="Page must be greater than or equal to 1"
+        )
+
+    if limit < 1 or limit > 100:
+        raise HTTPException(
+            status_code=400,
+            detail="Limit must be between 1 and 100"
+        )
+
+    # Get total number of applications
+    total = db.query(LoanApplicationDB).count()
+
+    # Fetch only the requested page
+    applications = (
+        db.query(LoanApplicationDB)
+        .order_by(LoanApplicationDB.id.desc())
+        .offset((page - 1) * limit)
+        .limit(limit)
+        .all()
+    )
+
+    # Calculate total pages
+    total_pages = (total + limit - 1) // limit
 
     logger.info(
-        "Loan applications retrieved | Count: %s",
+        "Loan applications retrieved | Page: %s | Limit: %s | Count: %s",
+        page,
+        limit,
         len(applications)
     )
 
-    return [
-        {
-            "application_id": application.id,
-            "prediction": application.prediction,
-            "decision": application.decision,
-            "probability": round(float(application.probability), 4)
-        }
-        for application in applications
-    ]
+    return {
+        "page": page,
+        "limit": limit,
+        "total": total,
+        "total_pages": total_pages,
+        "applications": [
+            {
+                "application_id": application.id,
+                "prediction": application.prediction,
+                "decision": application.decision,
+                "probability": round(float(application.probability), 4)
+            }
+            for application in applications
+        ]
+    }
