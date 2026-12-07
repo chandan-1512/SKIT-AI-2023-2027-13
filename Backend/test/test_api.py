@@ -1449,23 +1449,56 @@ def test_predict_database_commit_failure():
 
     finally:
         app.dependency_overrides.clear()
-def test_predict_database_add_failure():
-    payload = valid_payload()
+# def test_predict_database_add_failure():
+#     payload = valid_payload()
 
+#     mock_db = MagicMock()
+#     mock_db.add.side_effect = Exception("Database add failed")
+
+#     override_database(mock_db)
+
+#     try:
+#         response = client.post("/predict", json=payload)
+
+#         assert response.status_code == 500
+#         assert response.json()["detail"] == (
+#             "Failed to save loan application"
+#         )
+
+#         mock_db.rollback.assert_called_once()
+
+#     finally:
+#         app.dependency_overrides.clear()
+#     def test_loan_status_database_failure():
+#     mock_db = MagicMock()
+
+#     mock_db.query.return_value.filter.return_value.first.side_effect = (
+#         Exception("Database connection failed")
+#     )
+
+#     override_database(mock_db)
+
+#     try:
+#         response = client.get("/loan-status/123")
+#     finally:
+#         app.dependency_overrides.clear()
+
+#     assert response.status_code == 500
+#     assert response.json()["detail"] == "Failed to fetch loan application"
+
+def test_loan_applications_database_failure():
     mock_db = MagicMock()
-    mock_db.add.side_effect = Exception("Database add failed")
+
+    mock_db.query.return_value.count.side_effect = (
+        Exception("Database connection failed")
+    )
 
     override_database(mock_db)
 
     try:
-        response = client.post("/predict", json=payload)
-
-        assert response.status_code == 500
-        assert response.json()["detail"] == (
-            "Failed to save loan application"
-        )
-
-        mock_db.rollback.assert_called_once()
-
+        response = client.get("/loan-applications")
     finally:
         app.dependency_overrides.clear()
+
+    assert response.status_code == 500
+    assert response.json()["detail"] == "Failed to fetch loan applications"

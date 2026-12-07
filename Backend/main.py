@@ -2,6 +2,7 @@
 import logging
 
 from fastapi import FastAPI, Depends, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from typing import Literal
 from sqlalchemy.orm import Session
 from pydantic import BaseModel, Field, model_validator
@@ -29,7 +30,19 @@ app = FastAPI(
     description="Loan prediction and application management API",
     version="1.0.0"
 )
-
+# CORS configuration
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:3000",
+        "http://127.0.0.1:3000",
+        "http://localhost:5173",
+        "http://127.0.0.1:5173"
+    ],
+    allow_credentials=True,
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type", "Authorization"]
+)
 
 # Database session dependency
 def get_db():
@@ -195,33 +208,133 @@ def predict(
 
 # Retrieve a specific loan application's status
 @app.get("/loan-status/{application_id}")
+# def loan_status(
+#     application_id: int,
+#     db: Session = Depends(get_db)
+# ):
+#     application = db.query(LoanApplicationDB).filter(
+#         LoanApplicationDB.id == application_id
+#     ).first()
+
+#     if application is None:
+#         logger.warning(
+#             "Loan application not found | ID: %s",
+#             application_id
+#         )
+
+#         raise HTTPException(
+#             status_code=404,
+#             detail="Loan application not found"
+#         )
+
+#     return {
+#         "application_id": application.id,
+#         "prediction": application.prediction,
+#         "decision": application.decision,
+#         "probability": round(float(application.probability), 4)
+#     }
+# Retrieve a specific loan application's status
+@app.get("/loan-status/{application_id}")
 def loan_status(
     application_id: int,
     db: Session = Depends(get_db)
 ):
-    application = db.query(LoanApplicationDB).filter(
-        LoanApplicationDB.id == application_id
-    ).first()
+    try:
+        application = db.query(LoanApplicationDB).filter(
+            LoanApplicationDB.id == application_id
+        ).first()
 
-    if application is None:
-        logger.warning(
-            "Loan application not found | ID: %s",
+        if application is None:
+            logger.warning(
+                "Loan application not found | ID: %s",
+                application_id
+            )
+
+            raise HTTPException(
+                status_code=404,
+                detail="Loan application not found"
+            )
+
+        return {
+            "application_id": application.id,
+            "prediction": application.prediction,
+            "decision": application.decision,
+            "probability": round(float(application.probability), 4)
+        }
+
+    except HTTPException:
+        raise
+
+    except Exception:
+        logger.exception(
+            "Failed to fetch loan application | ID: %s",
             application_id
         )
+        db.rollback()
 
         raise HTTPException(
-            status_code=404,
-            detail="Loan application not found"
+            status_code=500,
+            detail="Failed to fetch loan application"
         )
 
-    return {
-        "application_id": application.id,
-        "prediction": application.prediction,
-        "decision": application.decision,
-        "probability": round(float(application.probability), 4)
-    }
 
+# Retrieve loan applications with pagination
+@app.get("/loan-applications")
+# def get_all_applications(
+#     page: int = 1,
+#     limit: int = 10,
+#     db: Session = Depends(get_db)
+# ):
+#     # Validate pagination parameters
+#     if page < 1:
+#         raise HTTPException(
+#             status_code=400,
+#             detail="Page must be greater than or equal to 1"
+#         )
 
+#     if limit < 1 or limit > 100:
+#         raise HTTPException(
+#             status_code=400,
+#             detail="Limit must be between 1 and 100"
+#         )
+
+#     # Get total number of applications
+#     total = db.query(LoanApplicationDB).count()
+
+#     # Fetch only the requested page
+#     applications = (
+#         db.query(LoanApplicationDB)
+#         .order_by(LoanApplicationDB.id.desc())
+#         .offset((page - 1) * limit)
+#         .limit(limit)
+#         .all()
+#     )
+
+#     # Calculate total pages
+#     total_pages = (total + limit - 1) // limit
+
+#     logger.info(
+#         "Loan applications retrieved | Page: %s | Limit: %s | Count: %s",
+#         page,
+#         limit,
+#         len(applications)
+#     )
+
+#     return {
+#         "page": page,
+#         "limit": limit,
+#         "total": total,
+#         "total_pages": total_pages,
+#         "applications": [
+#             {
+#                 "application_id": application.id,
+#                 "prediction": application.prediction,
+#                 "decision": application.decision,
+#                 "probability": round(float(application.probability), 4)
+#             }
+#             for application in applications
+#         ]
+#     }
 # Retrieve loan applications with pagination
 @app.get("/loan-applications")
 def get_all_applications(
@@ -242,40 +355,50 @@ def get_all_applications(
             detail="Limit must be between 1 and 100"
         )
 
-    # Get total number of applications
-    total = db.query(LoanApplicationDB).count()
+    try:
+        # Get total number of applications
+        total = db.query(LoanApplicationDB).count()
 
-    # Fetch only the requested page
-    applications = (
-        db.query(LoanApplicationDB)
-        .order_by(LoanApplicationDB.id.desc())
-        .offset((page - 1) * limit)
-        .limit(limit)
-        .all()
-    )
+        # Fetch only the requested page
+        applications = (
+            db.query(LoanApplicationDB)
+            .order_by(LoanApplicationDB.id.desc())
+            .offset((page - 1) * limit)
+            .limit(limit)
+            .all()
+        )
 
-    # Calculate total pages
-    total_pages = (total + limit - 1) // limit
+        # Calculate total pages
+        total_pages = (total + limit - 1) // limit
 
-    logger.info(
-        "Loan applications retrieved | Page: %s | Limit: %s | Count: %s",
-        page,
-        limit,
-        len(applications)
-    )
+        logger.info(
+            "Loan applications retrieved | Page: %s | Limit: %s | Count: %s",
+            page,
+            limit,
+            len(applications)
+        )
 
-    return {
-        "page": page,
-        "limit": limit,
-        "total": total,
-        "total_pages": total_pages,
-        "applications": [
-            {
-                "application_id": application.id,
-                "prediction": application.prediction,
-                "decision": application.decision,
-                "probability": round(float(application.probability), 4)
-            }
-            for application in applications
-        ]
-    }
+        return {
+            "page": page,
+            "limit": limit,
+            "total": total,
+            "total_pages": total_pages,
+            "applications": [
+                {
+                    "application_id": application.id,
+                    "prediction": application.prediction,
+                    "decision": application.decision,
+                    "probability": round(float(application.probability), 4)
+                }
+                for application in applications
+            ]
+        }
+
+    except Exception:
+        logger.exception("Failed to fetch loan applications")
+        db.rollback()
+
+        raise HTTPException(
+            status_code=500,
+            detail="Failed to fetch loan applications"
+        )
