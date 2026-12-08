@@ -1502,3 +1502,12 @@ def test_loan_applications_database_failure():
 
     assert response.status_code == 500
     assert response.json()["detail"] == "Failed to fetch loan applications"
+def test_database_connection_failure():
+    app.dependency_overrides.clear()
+
+    with patch(
+        "main.SessionLocal",
+        side_effect=Exception("Database connection failed")
+    ):
+        with pytest.raises(Exception, match="Database connection failed"):
+            next(get_db())
