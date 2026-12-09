@@ -964,9 +964,22 @@ def valid_payload():
 
 def override_database(mock_db):
     def override_get_db():
-        yield mock_db
+            try:
+                 yield mock_db
+            finally:
+                 mock_db.close()
+        
 
     app.dependency_overrides[get_db] = override_get_db
+
+# def override_database(mock_db):
+#     def override_get_db():
+#         try:
+#             yield mock_db
+#         finally:
+#             mock_db.close()
+
+#     app.dependency_overrides[get_db] = override_get_db
 
 
 # --------------------------------------------------
@@ -1201,6 +1214,7 @@ def test_predict_database_failure():
     )
 
     mock_db.rollback.assert_called_once()
+    mock_db.close.assert_called_once()
 
 
 def test_predict_model_failure():
