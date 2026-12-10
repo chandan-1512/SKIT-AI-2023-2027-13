@@ -4,13 +4,15 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "start": "node server.js",
-    "dev": "node --watch server.js",
-    "test": "node --test services/blockchainService.test.js",
-    "verify:sepolia": "node services/verifySepolia.js",
-    "check:decision-maker": "node scripts/checkDecisionMaker.js",
-    "create:test-application": "node scripts/createTestApplication.js"
-  },
+  "start": "node server.js",
+  "dev": "node --watch server.js",
+  "test": "node --test services/blockchainService.test.js",
+  "test:contracts": "hardhat test",
+  "test:security": "hardhat test test/LoanDecisionRegistry.security.ts",
+  "test:gas": "hardhat test test/LoanDecisionRegistry.gas.ts",
+  "test:all": "npm run test && npm run test:contracts",
+  "verify:sepolia": "node services/verifySepolia.js"
+},
   "keywords": [],
   "author": "",
   "license": "ISC",
