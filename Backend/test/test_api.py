@@ -1525,3 +1525,16 @@ def test_database_connection_failure():
     ):
         with pytest.raises(Exception, match="Database connection failed"):
             next(get_db())
+def test_get_db_closes_session():
+    mock_db = MagicMock()
+
+    with patch("main.SessionLocal", return_value=mock_db):
+        db_generator = get_db()
+
+        db = next(db_generator)
+
+        assert db is mock_db
+
+        db_generator.close()
+
+    mock_db.close.assert_called_once()
