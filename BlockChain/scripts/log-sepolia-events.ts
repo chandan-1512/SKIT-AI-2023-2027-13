@@ -8,6 +8,8 @@ const TRANSACTION_BLOCKS = [
   11914674, // Application 1 approval
   11914682, // Application 2 submission
   11914702, // Application 2 rejection
+  12140552, // Application 4 submission
+  12140600, // Application 5 submission
 ];
 
 async function main() {
