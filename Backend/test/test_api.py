@@ -101,6 +101,32 @@ def test_predict_missing_required_fields():
     assert response.status_code == 422
 
 
+@pytest.mark.parametrize("field", [
+    "person_age",
+    "person_gender",
+    "person_education",
+    "person_income",
+    "person_emp_exp",
+    "person_home_ownership",
+    "loan_amnt",
+    "loan_intent",
+    "loan_int_rate",
+    "loan_percent_income",
+    "cb_person_cred_hist_length",
+    "credit_score",
+    "previous_loan_defaults_on_file",
+])
+def test_predict_null_required_fields(field):
+    payload = valid_payload()
+    payload[field] = None
+
+    response = client.post("/predict", json=payload)
+
+    assert response.status_code == 422
+
+    
+
+
 def test_credit_score_minimum_boundary():
     mock_db = MagicMock()
     override_database(mock_db)
