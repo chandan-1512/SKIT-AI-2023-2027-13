@@ -202,6 +202,33 @@ def test_invalid_numeric_inputs(field, value):
     assert response.status_code == 422
 
 
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("person_age", "twenty"),
+        ("person_gender", 123),
+        ("person_education", 123),
+        ("person_income", "high"),
+        ("person_emp_exp", "five years"),
+        ("person_home_ownership", 123),
+        ("loan_amnt", "ten thousand"),
+        ("loan_intent", 123),
+        ("loan_int_rate", "low"),
+        ("loan_percent_income", "fifty percent"),
+        ("cb_person_cred_hist_length", "long"),
+        ("credit_score", "excellent"),
+        ("previous_loan_defaults_on_file", 123),
+    ],
+)
+def test_invalid_data_types(field, value):
+    payload = valid_payload()
+    payload[field] = value
+
+    response = client.post("/predict", json=payload)
+
+    assert response.status_code == 422
+
+
 # --------------------------------------------------
 # Prediction Tests
 # --------------------------------------------------
