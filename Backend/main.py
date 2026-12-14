@@ -4,7 +4,8 @@ from typing import Literal
 from fastapi import FastAPI, Depends, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
-from pydantic import BaseModel, Field, model_validator
+# from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, model_validator, field_validator
 
 from model.predict import predict_loan
 from app.database import SessionLocal
@@ -106,6 +107,23 @@ class LoanApplication(BaseModel):
     cb_person_cred_hist_length: float = Field(ge=0)
     credit_score: int = Field(ge=300, le=850)
     previous_loan_defaults_on_file: Literal["Yes", "No"]
+
+    @field_validator(
+        "person_age",
+        "person_income",
+        "person_emp_exp",
+        "loan_amnt",
+        "loan_int_rate",
+        "loan_percent_income",
+        "cb_person_cred_hist_length",
+        "credit_score",
+        mode="before",
+    )
+    @classmethod
+    def reject_boolean_values(cls, value):
+        if isinstance(value, bool):
+            raise ValueError("Boolean values are not allowed")
+        return value
 
     @model_validator(mode="after")
     def validate_loan_percent_income(self):

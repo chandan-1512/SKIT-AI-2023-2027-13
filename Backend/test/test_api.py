@@ -229,6 +229,30 @@ def test_invalid_data_types(field, value):
     assert response.status_code == 422
 
 
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("person_age", True),
+        ("person_age", False),
+        ("person_income", True),
+        ("person_income", False),
+        ("loan_amnt", True),
+        ("loan_amnt", False),
+        ("person_emp_exp", True),
+        ("person_emp_exp", False),
+        ("credit_score", True),
+        ("credit_score", False),
+    ],
+)
+def test_boolean_values_in_numeric_fields(field, value):
+    payload = valid_payload()
+    payload[field] = value
+
+    response = client.post("/predict", json=payload)
+
+    assert response.status_code == 422
+
+
 # --------------------------------------------------
 # Prediction Tests
 # --------------------------------------------------
