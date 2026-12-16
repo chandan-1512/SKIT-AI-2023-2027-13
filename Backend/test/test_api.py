@@ -77,6 +77,7 @@ def test_invalid_loan_intent():
     assert response.status_code == 422
 
 
+
 def test_invalid_loan_percent_income():
     payload = valid_payload()
     payload["loan_percent_income"] = 0.80
@@ -86,6 +87,47 @@ def test_invalid_loan_percent_income():
     assert response.status_code == 422
 
 
+def test_valid_exact_loan_percent_income():
+    mock_db = MagicMock()
+    override_database(mock_db)
+
+    payload = valid_payload()
+
+    try:
+        with patch(
+            "main.predict_loan",
+            return_value=(1, 0.95, 8),
+        ):
+            response = client.post("/predict", json=payload)
+    finally:
+        app.dependency_overrides.clear()
+
+    assert response.status_code == 200
+    mock_db.close.assert_called_once()
+
+
+def test_valid_loan_percent_income_within_tolerance():
+    mock_db = MagicMock()
+    override_database(mock_db)
+
+    payload = valid_payload()
+    payload["loan_percent_income"] = (12000 / 72000) + 0.005
+
+    try:
+        with patch(
+            "main.predict_loan",
+            return_value=(1, 0.95, 8),
+        ):
+            response = client.post("/predict", json=payload)
+    finally:
+        app.dependency_overrides.clear()
+
+    assert response.status_code == 200
+    mock_db.close.assert_called_once()
+
+
+
+
 def test_invalid_gender():
     payload = valid_payload()
     payload["person_gender"] = "Unknown"
@@ -93,6 +135,24 @@ def test_invalid_gender():
     response = client.post("/predict", json=payload)
 
     assert response.status_code == 422
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("person_education", "Invalid Education"),
+        ("person_home_ownership", "INVALID"),
+        ("previous_loan_defaults_on_file", "Maybe"),
+    ],
+)
+def test_invalid_categorical_values(field, value):
+    payload = valid_payload()
+    payload[field] = value
+
+    response = client.post("/predict", json=payload)
+
+    assert response.status_code == 422
+
 
 
 def test_predict_missing_required_fields():
