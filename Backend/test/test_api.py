@@ -213,6 +213,7 @@ def test_predict_null_required_fields(field):
     
 
 
+
 def test_credit_score_minimum_boundary():
     mock_db = MagicMock()
     override_database(mock_db)
@@ -237,6 +238,34 @@ def test_credit_score_minimum_boundary():
 @pytest.mark.parametrize(
     "field,value",
     [
+        ("credit_score", 850),
+        ("person_emp_exp", 0),
+        ("cb_person_cred_hist_length", 0),
+    ],
+)
+def test_valid_numeric_boundary_values(field, value):
+    mock_db = MagicMock()
+    override_database(mock_db)
+
+    payload = valid_payload()
+    payload[field] = value
+
+    try:
+        with patch(
+            "main.predict_loan",
+            return_value=(1, 0.95, 8),
+        ):
+            response = client.post("/predict", json=payload)
+    finally:
+        app.dependency_overrides.clear()
+
+    assert response.status_code == 200
+    mock_db.close.assert_called_once()
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [
         ("person_age", 0),
         ("person_age", -1),
         ("person_income", 0),
@@ -253,6 +282,7 @@ def test_credit_score_minimum_boundary():
         ("credit_score", 851),
     ],
 )
+
 def test_invalid_numeric_inputs(field, value):
     payload = valid_payload()
     payload[field] = value
