@@ -1,0 +1,69 @@
+
+from pathlib import Path
+
+import pandas as pd
+import pytest
+
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+CSV_PATH = BASE_DIR / "results" / "model_comparison.csv"
+
+REQUIRED_COLUMNS = {
+    "Model",
+    "CV F1",
+    "Train F1",
+    "Accuracy",
+    "Precision",
+    "Recall",
+    "F1 Score",
+    "Overfitting Gap",
+}
+
+METRIC_COLUMNS = [
+    "CV F1",
+    "Train F1",
+    "Accuracy",
+    "Precision",
+    "Recall",
+    "F1 Score",
+]
+
+
+@pytest.fixture
+def comparison_df():
+    assert CSV_PATH.exists(), f"Comparison CSV not found: {CSV_PATH}"
+    return pd.read_csv(CSV_PATH)
+
+
+def test_required_columns_exist(comparison_df):
+    assert REQUIRED_COLUMNS.issubset(comparison_df.columns)
+
+
+def test_model_names_are_unique(comparison_df):
+    assert comparison_df["Model"].notna().all()
+    assert comparison_df["Model"].is_unique
+
+
+@pytest.mark.parametrize("column", METRIC_COLUMNS)
+def test_metrics_are_within_valid_range(comparison_df, column):
+    assert comparison_df[column].notna().all()
+    assert comparison_df[column].between(0, 1).all()
+
+
+def test_overfitting_gap_calculation(comparison_df):
+    expected_gap = (
+        comparison_df["Train F1"] - comparison_df["F1 Score"]
+    )
+
+    assert (
+        (comparison_df["Overfitting Gap"] - expected_gap).abs() < 1e-6
+    ).all()
+
+
+def test_models_are_sorted_by_test_f1(comparison_df):
+    scores = comparison_df["F1 Score"].tolist()
+    assert scores == sorted(scores, reverse=True)
+
+
+def test_comparison_contains_four_models(comparison_df):
+    assert len(comparison_df) == 4
