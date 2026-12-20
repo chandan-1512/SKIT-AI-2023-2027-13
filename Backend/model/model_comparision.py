@@ -1028,76 +1028,158 @@ for name, model in models.items():
 
 
     # Calculate metrics
+    # train_f1 = f1_score(
+    #     y_train,
+    #     y_train_pred,
+    #     zero_division=0
+    # )
+
+    # accuracy = accuracy_score(
+    #     y_test,
+    #     y_pred
+    # )
+
+    # precision = precision_score(
+    #     y_test,
+    #     y_pred,
+    #     zero_division=0
+    # )
+
+    # recall = recall_score(
+    #     y_test,
+    #     y_pred,
+    #     zero_division=0
+    # )
+
+    # f1 = f1_score(
+    #     y_test,
+    #     y_pred,
+    #     zero_division=0
+    # )
+
+    # overfitting_gap = train_f1 - f1
+
+
+    # print("\nPerformance:")
+    # print(f"Accuracy:        {accuracy:.4f}")
+    # print(f"Precision:       {precision:.4f}")
+    # print(f"Recall:          {recall:.4f}")
+    # print(f"F1 Score:        {f1:.4f}")
+
+    # print("\nOverfitting:")
+    # print(f"Train F1 Score:  {train_f1:.4f}")
+    # print(f"Test F1 Score:   {f1:.4f}")
+    # print(f"Difference:      {overfitting_gap:.4f}")
+
+
+    # # Confusion matrix
+    # cm = confusion_matrix(
+    #     y_test,
+    #     y_pred
+    # )
+
+    # print("\nConfusion Matrix:")
+    # print(cm)
+
+
+    # results.append({
+    #     "Model": name,
+    #     "CV F1": cv_mean,
+    #     "Train F1": train_f1,
+    #     "Accuracy": accuracy,
+    #     "Precision": precision,
+    #     "Recall": recall,
+    #     "F1 Score": f1,
+    #     "Overfitting Gap": overfitting_gap
+    # })
+
+    # Calculate training metrics
+    train_accuracy = accuracy_score(y_train, y_train_pred)
+
+    train_precision = precision_score(
+        y_train, y_train_pred, zero_division=0
+    )
+
+    train_recall = recall_score(
+        y_train, y_train_pred, zero_division=0
+    )
+
     train_f1 = f1_score(
-        y_train,
-        y_train_pred,
-        zero_division=0
+        y_train, y_train_pred, zero_division=0
     )
 
-    accuracy = accuracy_score(
-        y_test,
-        y_pred
+    # Calculate testing metrics
+    test_accuracy = accuracy_score(y_test, y_pred)
+
+    test_precision = precision_score(
+        y_test, y_pred, zero_division=0
     )
 
-    precision = precision_score(
-        y_test,
-        y_pred,
-        zero_division=0
+    test_recall = recall_score(
+        y_test, y_pred, zero_division=0
     )
 
-    recall = recall_score(
-        y_test,
-        y_pred,
-        zero_division=0
+    test_f1 = f1_score(
+        y_test, y_pred, zero_division=0
     )
 
-    f1 = f1_score(
-        y_test,
-        y_pred,
-        zero_division=0
-    )
+    # Calculate generalization gaps
+    accuracy_gap = train_accuracy - test_accuracy
+    precision_gap = train_precision - test_precision
+    recall_gap = train_recall - test_recall
+    f1_gap = train_f1 - test_f1
 
-    overfitting_gap = train_f1 - f1
+    print("\nTRAINING PERFORMANCE")
+    print(f"Accuracy:  {train_accuracy:.4f}")
+    print(f"Precision: {train_precision:.4f}")
+    print(f"Recall:    {train_recall:.4f}")
+    print(f"F1 Score:  {train_f1:.4f}")
+
+    print("\nTESTING PERFORMANCE")
+    print(f"Accuracy:  {test_accuracy:.4f}")
+    print(f"Precision: {test_precision:.4f}")
+    print(f"Recall:    {test_recall:.4f}")
+    print(f"F1 Score:  {test_f1:.4f}")
+
+    print("\nGENERALIZATION GAPS")
+    print(f"Accuracy Gap:  {accuracy_gap:.4f}")
+    print(f"Precision Gap: {precision_gap:.4f}")
+    print(f"Recall Gap:    {recall_gap:.4f}")
+    print(f"F1 Gap:        {f1_gap:.4f}")
+
+    # Store results
+    results.append({
+        "Model": name,
+        "CV F1": cv_mean,
+
+        "Train Accuracy": train_accuracy,
+        "Train Precision": train_precision,
+        "Train Recall": train_recall,
+        "Train F1": train_f1,
+
+        "Test Accuracy": test_accuracy,
+        "Test Precision": test_precision,
+        "Test Recall": test_recall,
+        "Test F1": test_f1,
+
+        "Accuracy Gap": accuracy_gap,
+        "Precision Gap": precision_gap,
+        "Recall Gap": recall_gap,
+        "F1 Gap": f1_gap
+    })
 
 
-    print("\nPerformance:")
-    print(f"Accuracy:        {accuracy:.4f}")
-    print(f"Precision:       {precision:.4f}")
-    print(f"Recall:          {recall:.4f}")
-    print(f"F1 Score:        {f1:.4f}")
-
-    print("\nOverfitting:")
-    print(f"Train F1 Score:  {train_f1:.4f}")
-    print(f"Test F1 Score:   {f1:.4f}")
-    print(f"Difference:      {overfitting_gap:.4f}")
-
-
-    # Confusion matrix
     cm = confusion_matrix(
-        y_test,
-        y_pred
-    )
+    y_test,
+    y_pred
+)
 
     print("\nConfusion Matrix:")
     print(cm)
 
-
-    results.append({
-        "Model": name,
-        "CV F1": cv_mean,
-        "Train F1": train_f1,
-        "Accuracy": accuracy,
-        "Precision": precision,
-        "Recall": recall,
-        "F1 Score": f1,
-        "Overfitting Gap": overfitting_gap
-    })
-
-
-    # Save confusion matrix
     display = ConfusionMatrixDisplay(
-        confusion_matrix=cm
-    )
+    confusion_matrix=cm
+)
 
     display.plot()
 
@@ -1127,7 +1209,7 @@ for name, model in models.items():
 results_df = pd.DataFrame(results)
 
 results_df = results_df.sort_values(
-    by="F1 Score",
+    by="Test F1",
     ascending=False
 ).reset_index(drop=True)
 
@@ -1150,12 +1232,18 @@ best_model = results_df.iloc[0]
 print("\nBEST MODEL BASED ON TEST F1")
 print("-" * 40)
 
+# print(f"Model:           {best_model['Model']}")
+# print(f"CV F1:           {best_model['CV F1']:.4f}")
+# print(f"Train F1:        {best_model['Train F1']:.4f}")
+# print(f"Test F1:         {best_model['F1 Score']:.4f}")
+# print(f"Accuracy:        {best_model['Accuracy']:.4f}")
+# print(f"Overfitting Gap: {best_model['Overfitting Gap']:.4f}")
 print(f"Model:           {best_model['Model']}")
 print(f"CV F1:           {best_model['CV F1']:.4f}")
 print(f"Train F1:        {best_model['Train F1']:.4f}")
-print(f"Test F1:         {best_model['F1 Score']:.4f}")
-print(f"Accuracy:        {best_model['Accuracy']:.4f}")
-print(f"Overfitting Gap: {best_model['Overfitting Gap']:.4f}")
+print(f"Test F1:         {best_model['Test F1']:.4f}")
+print(f"Test Accuracy:   {best_model['Test Accuracy']:.4f}")
+print(f"F1 Gap:          {best_model['F1 Gap']:.4f}")
 
 
 # Save results
@@ -1305,16 +1393,36 @@ elements.append(
 
 elements.append(Spacer(1, 10))
 
+# best_data = [
+#     ["Metric", "Score"],
+#     ["Model", best_model["Model"]],
+#     ["CV F1", f"{best_model['CV F1']:.4f}"],
+#     ["Train F1", f"{best_model['Train F1']:.4f}"],
+#     ["Accuracy", f"{best_model['Accuracy']:.4f}"],
+#     ["Precision", f"{best_model['Precision']:.4f}"],
+#     ["Recall", f"{best_model['Recall']:.4f}"],
+#     ["Test F1", f"{best_model['F1 Score']:.4f}"],
+#     ["Overfitting Gap", f"{best_model['Overfitting Gap']:.4f}"]
+# ]
 best_data = [
     ["Metric", "Score"],
     ["Model", best_model["Model"]],
     ["CV F1", f"{best_model['CV F1']:.4f}"],
+
+    ["Train Accuracy", f"{best_model['Train Accuracy']:.4f}"],
+    ["Train Precision", f"{best_model['Train Precision']:.4f}"],
+    ["Train Recall", f"{best_model['Train Recall']:.4f}"],
     ["Train F1", f"{best_model['Train F1']:.4f}"],
-    ["Accuracy", f"{best_model['Accuracy']:.4f}"],
-    ["Precision", f"{best_model['Precision']:.4f}"],
-    ["Recall", f"{best_model['Recall']:.4f}"],
-    ["Test F1", f"{best_model['F1 Score']:.4f}"],
-    ["Overfitting Gap", f"{best_model['Overfitting Gap']:.4f}"]
+
+    ["Test Accuracy", f"{best_model['Test Accuracy']:.4f}"],
+    ["Test Precision", f"{best_model['Test Precision']:.4f}"],
+    ["Test Recall", f"{best_model['Test Recall']:.4f}"],
+    ["Test F1", f"{best_model['Test F1']:.4f}"],
+
+    ["Accuracy Gap", f"{best_model['Accuracy Gap']:.4f}"],
+    ["Precision Gap", f"{best_model['Precision Gap']:.4f}"],
+    ["Recall Gap", f"{best_model['Recall Gap']:.4f}"],
+    ["F1 Gap", f"{best_model['F1 Gap']:.4f}"]
 ]
 
 best_table = Table(
@@ -1350,36 +1458,55 @@ elements.append(
 
 elements.append(Spacer(1, 10))
 
+# comparison_data = [
+#     list(results_df.columns)
+# ]
+
+# for _, row in results_df.iterrows():
+
+#     comparison_data.append([
+#         row["Model"],
+#         f"{row['CV F1']:.4f}",
+#         f"{row['Train F1']:.4f}",
+#         f"{row['Accuracy']:.4f}",
+#         f"{row['Precision']:.4f}",
+#         f"{row['Recall']:.4f}",
+#         f"{row['F1 Score']:.4f}",
+#         f"{row['Overfitting Gap']:.4f}"
+#     ])
 comparison_data = [
     list(results_df.columns)
 ]
 
 for _, row in results_df.iterrows():
-
     comparison_data.append([
-        row["Model"],
-        f"{row['CV F1']:.4f}",
-        f"{row['Train F1']:.4f}",
-        f"{row['Accuracy']:.4f}",
-        f"{row['Precision']:.4f}",
-        f"{row['Recall']:.4f}",
-        f"{row['F1 Score']:.4f}",
-        f"{row['Overfitting Gap']:.4f}"
+        row["Model"]
+    ] + [
+        f"{row[column]:.4f}"
+        for column in results_df.columns[1:]
     ])
 
 
+# comparison_table = Table(
+#     comparison_data,
+#     colWidths=[
+#         1.2 * inch,
+#         0.7 * inch,
+#         0.7 * inch,
+#         0.7 * inch,
+#         0.7 * inch,
+#         0.7 * inch,
+#         0.7 * inch,
+#         0.9 * inch
+#     ]
+# )
 comparison_table = Table(
     comparison_data,
     colWidths=[
-        1.2 * inch,
-        0.7 * inch,
-        0.7 * inch,
-        0.7 * inch,
-        0.7 * inch,
-        0.7 * inch,
-        0.7 * inch,
-        0.9 * inch
-    ]
+        1.05 * inch
+    ] + [
+        0.46 * inch
+    ] * (len(results_df.columns) - 1)
 )
 
 comparison_table.setStyle(
@@ -1388,7 +1515,7 @@ comparison_table.setStyle(
         ("GRID", (0, 0), (-1, -1), 1, colors.black),
         ("ALIGN", (0, 0), (-1, -1), "CENTER"),
         ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (-1, -1), 7),
+        ("FONTSIZE", (0, 0), (-1, -1), 5),
         ("TOPPADDING", (0, 0), (-1, -1), 6),
         ("BOTTOMPADDING", (0, 0), (-1, -1), 6)
     ])
@@ -1412,17 +1539,35 @@ for index, row in results_df.iterrows():
 
     elements.append(Spacer(1, 10))
 
+    # metrics_data = [
+    #     ["Metric", "Score"],
+    #     ["CV F1", f"{row['CV F1']:.4f}"],
+    #     ["Train F1", f"{row['Train F1']:.4f}"],
+    #     ["Accuracy", f"{row['Accuracy']:.4f}"],
+    #     ["Precision", f"{row['Precision']:.4f}"],
+    #     ["Recall", f"{row['Recall']:.4f}"],
+    #     ["Test F1", f"{row['F1 Score']:.4f}"],
+    #     ["Overfitting Gap", f"{row['Overfitting Gap']:.4f}"]
+    # ]
     metrics_data = [
-        ["Metric", "Score"],
-        ["CV F1", f"{row['CV F1']:.4f}"],
-        ["Train F1", f"{row['Train F1']:.4f}"],
-        ["Accuracy", f"{row['Accuracy']:.4f}"],
-        ["Precision", f"{row['Precision']:.4f}"],
-        ["Recall", f"{row['Recall']:.4f}"],
-        ["Test F1", f"{row['F1 Score']:.4f}"],
-        ["Overfitting Gap", f"{row['Overfitting Gap']:.4f}"]
-    ]
+    ["Metric", "Score"],
+    ["CV F1", f"{row['CV F1']:.4f}"],
 
+    ["Train Accuracy", f"{row['Train Accuracy']:.4f}"],
+    ["Train Precision", f"{row['Train Precision']:.4f}"],
+    ["Train Recall", f"{row['Train Recall']:.4f}"],
+    ["Train F1", f"{row['Train F1']:.4f}"],
+
+    ["Test Accuracy", f"{row['Test Accuracy']:.4f}"],
+    ["Test Precision", f"{row['Test Precision']:.4f}"],
+    ["Test Recall", f"{row['Test Recall']:.4f}"],
+    ["Test F1", f"{row['Test F1']:.4f}"],
+
+    ["Accuracy Gap", f"{row['Accuracy Gap']:.4f}"],
+    ["Precision Gap", f"{row['Precision Gap']:.4f}"],
+    ["Recall Gap", f"{row['Recall Gap']:.4f}"],
+    ["F1 Gap", f"{row['F1 Gap']:.4f}"]
+]
     metrics_table = Table(
         metrics_data,
         colWidths=[
