@@ -898,15 +898,15 @@ from preprocessing import (
     y_train,
     y_test
 )
-
+import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
-
 from sklearn.linear_model import LogisticRegression
 from sklearn.tree import DecisionTreeClassifier
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import cross_val_score
-
+from sklearn.model_selection import learning_curve
+from pathlib import Path
 from xgboost import XGBClassifier
 
 from sklearn.metrics import (
@@ -956,6 +956,7 @@ print("Testing data shape:", X_test_processed.shape)
 
 
 # Define models
+
 models = {
 
     "Logistic Regression":
@@ -985,6 +986,58 @@ models = {
 
 
 results = []
+
+
+# Generate learning curves for underfitting analysis
+def plot_learning_curve(model, model_name, X, y):
+
+    train_sizes, train_scores, validation_scores = learning_curve(
+        model,
+        X,
+        y,
+        cv=5,
+        scoring="f1",
+        train_sizes=np.linspace(0.1, 1.0, 5),
+        n_jobs=-1
+    )
+
+    train_mean = np.mean(train_scores, axis=1)
+    validation_mean = np.mean(validation_scores, axis=1)
+
+    plt.figure(figsize=(8, 5))
+
+    plt.plot(train_sizes, train_mean, marker="o", label="Training F1")
+    plt.plot(train_sizes, validation_mean, marker="o", label="Validation F1")
+
+    plt.title(f"Learning Curve - {model_name}")
+    plt.xlabel("Training Set Size")
+    plt.ylabel("F1 Score")
+    plt.legend()
+    plt.grid(True)
+
+    output_path = Path(RESULTS_DIR) / f"{model_name.lower().replace(' ', '_')}_learning_curve.png"
+
+    plt.savefig(output_path, dpi=300, bbox_inches="tight")
+    plt.close()
+
+    print(f"Learning curve saved: {output_path}")
+
+
+# Generate learning curves for all models
+print("\nGENERATING LEARNING CURVES...")
+
+for name, model in models.items():
+
+    print(f"\nAnalyzing {name}...")
+
+    plot_learning_curve(
+        model,
+        name,
+        X_train_processed,
+        y_train
+    )
+
+print("\nAll learning curves generated successfully.")
 
 
 # Train and compare all models
