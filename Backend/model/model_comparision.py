@@ -1048,6 +1048,7 @@ for name, model in models.items():
     print("=" * 60)
 
     # Cross validation
+        # Cross-validation audit
     cv_scores = cross_val_score(
         model,
         X_train_processed,
@@ -1057,10 +1058,22 @@ for name, model in models.items():
     )
 
     cv_mean = cv_scores.mean()
+    cv_std = cv_scores.std()
+    cv_min = cv_scores.min()
+    cv_max = cv_scores.max()
+    cv_range = cv_max - cv_min
 
-    print("\n5-Fold CV F1 Scores:")
+    print("\n5-Fold Cross-Validation Audit:")
     print(cv_scores)
-    print(f"Average CV F1 Score: {cv_mean:.4f}")
+
+    for fold_number, score in enumerate(cv_scores, start=1):
+        print(f"Fold {fold_number} F1 Score: {score:.4f}")
+
+    print(f"Mean CV F1: {cv_mean:.4f}")
+    print(f"Standard Deviation: {cv_std:.4f}")
+    print(f"Minimum CV F1: {cv_min:.4f}")
+    print(f"Maximum CV F1: {cv_max:.4f}")
+    print(f"CV Range: {cv_range:.4f}")
 
 
     # Train model
