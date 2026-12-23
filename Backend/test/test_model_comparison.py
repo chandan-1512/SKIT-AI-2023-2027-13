@@ -133,3 +133,36 @@ def test_models_are_sorted_by_test_f1(comparison_df):
 
 def test_comparison_contains_four_models(comparison_df):
     assert len(comparison_df) == 4
+    # Random Forest evaluation tests
+
+def test_random_forest_model_exists(comparison_df):
+    assert "Random Forest" in comparison_df["Model"].values
+
+
+def test_random_forest_metrics(comparison_df):
+    rf = comparison_df[
+        comparison_df["Model"] == "Random Forest"
+    ].iloc[0]
+
+    assert rf["Test Accuracy"] == pytest.approx(0.9465676, abs=1e-4)
+    assert rf["Test Precision"] == pytest.approx(0.9426427, abs=1e-4)
+    assert rf["Test Recall"] == pytest.approx(0.9509930, abs=1e-4)
+    assert rf["Test F1"] == pytest.approx(0.9467994, abs=1e-4)
+
+
+def test_random_forest_train_performance(comparison_df):
+    rf = comparison_df[
+        comparison_df["Model"] == "Random Forest"
+    ].iloc[0]
+
+    assert rf["Train F1"] == pytest.approx(1.0, abs=1e-6)
+
+
+def test_random_forest_generalization_gap(comparison_df):
+    rf = comparison_df[
+        comparison_df["Model"] == "Random Forest"
+    ].iloc[0]
+
+    expected_gap = rf["Train F1"] - rf["Test F1"]
+
+    assert rf["F1 Gap"] == pytest.approx(expected_gap, abs=1e-6)
