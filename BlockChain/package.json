@@ -14,7 +14,8 @@
     "test:optimization": "hardhat test test/LoanDecisionRegistry.optimization.ts",
     "gas:compare": "hardhat run scripts/gas-comparison.ts",
     "test:all": "npm run test && npm run test:contracts",
-    "verify:sepolia": "node services/verifySepolia.js"
+    "verify:sepolia": "node services/verifySepolia.js",
+    "test:compatibility": "hardhat test test/LoanDecisionRegistry.compatibility.ts"
   },
   "keywords": [],
   "author": "",
